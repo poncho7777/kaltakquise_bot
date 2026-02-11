@@ -11,15 +11,80 @@ Kompaktes Tool zur automatischen Extraktion von Kontaktdaten aus Google Maps.
 4. Holt Detail-Informationen (Telefon, Website, etc.) für jeden Treffer
 5. Speichert alles als CSV
 
-## Setup
+## Quick Setup (lokal)
 
 ```bash
-# 1. Dependencies installieren
 pip install -r requirements.txt
-
-# 2. API Key setzen (Google Cloud Console → APIs & Services → Credentials)
-#    Benötigte API: "Places API" aktivieren
 export GOOGLE_MAPS_API_KEY="AIza..."
+python3 gmaps_extractor.py
+```
+
+## VM-Deployment (Cloudzy / Ubuntu 24.04)
+
+### Schritt 1: VM erstellen auf Cloudzy
+
+1. Auf [cloudzy.com](https://cloudzy.com) einloggen
+2. **New Server** → Location egal (EU empfohlen) → **Ubuntu 24.04**
+3. Kleinste Instanz reicht (1 vCPU, 1 GB RAM)
+4. Server erstellen → IP-Adresse und Root-Passwort notieren
+
+### Schritt 2: Per SSH verbinden
+
+```bash
+ssh root@<DEINE-VM-IP>
+```
+
+Beim ersten Login Passwort eingeben (aus Cloudzy Dashboard).
+
+### Schritt 3: Automatisches Setup (ein Befehl)
+
+```bash
+curl -sL https://raw.githubusercontent.com/poncho7777/kaltakquise_bot/main/setup.sh | bash
+```
+
+Oder manuell:
+
+```bash
+apt update && apt install -y python3 python3-pip python3-venv git
+git clone https://github.com/poncho7777/kaltakquise_bot.git ~/gmaps-extractor
+cd ~/gmaps-extractor
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+### Schritt 4: API Key setzen
+
+```bash
+cd ~/gmaps-extractor
+echo 'GOOGLE_MAPS_API_KEY=AIza...' > .env
+chmod 600 .env
+```
+
+Das Script lädt `.env` automatisch – kein `source` oder `export` nötig.
+
+### Schritt 5: Extractor starten
+
+```bash
+cd ~/gmaps-extractor
+source .venv/bin/activate
+python3 gmaps_extractor.py
+```
+
+Im Hintergrund laufen lassen (SSH-Verbindung kann geschlossen werden):
+
+```bash
+nohup python3 gmaps_extractor.py > log.txt 2>&1 &
+# Fortschritt prüfen:
+tail -f log.txt
+```
+
+### Schritt 6: CSV herunterladen
+
+Vom eigenen Rechner aus:
+
+```bash
+scp root@<VM-IP>:~/gmaps-extractor/ergebnisse_*.csv .
 ```
 
 ## Usage
